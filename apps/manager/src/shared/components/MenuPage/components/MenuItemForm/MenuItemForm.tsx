@@ -1,5 +1,4 @@
 import {
-    AppIconFile,
     MenuItem,
     menuItemSchema,
     MenuItemType,
@@ -20,7 +19,11 @@ import { useMemo } from 'react'
 import { useDialog } from '@hisptz/dhis2-ui'
 import { MenuTypeSelector } from './MenuTypeSelector'
 import { MenuTypeInput } from './MenuTypeInput'
-import { z } from 'zod'
+import {
+    menuItemFormSchema,
+    MenuItemFormValues,
+    storedMenuIcon,
+} from './menuItemFormSchema'
 import { useDataEngine } from '@dhis2/app-runtime'
 import { RHFIconInput } from '../../../Fields/RHFIconInput'
 import { useManageDocument } from '../../../../hooks/document'
@@ -43,20 +46,6 @@ const fileQuery = {
         id: ({ icon }) => icon,
     },
 }
-
-export const menuItemFormSchema = menuItemSchema.and(
-    z.object({
-        iconFile: z
-            .instanceof(AppIconFile)
-            .refine((file) => file.type === 'image/svg+xml', {
-                message: i18n.t(
-                    'Invalid icon file. Only SVG icons are supported.'
-                ),
-            })
-            .optional(),
-    })
-)
-export type MenuItemFormValues = z.infer<typeof menuItemFormSchema>
 
 const getAllMenuItems = (items: MenuItem[]) => {
     let allItems: MenuItem[] = []
@@ -145,15 +134,7 @@ export function MenuItemForm({
 
             return {
                 ...config,
-                iconFile: file
-                    ? new AppIconFile(
-                          [],
-                          `${file?.icon?.displayName.replace(`[public-portal] `, ``)}`,
-                          {
-                              type: 'image/png',
-                          }
-                      ).setId(file.icon.id)
-                    : undefined,
+                iconFile: file ? storedMenuIcon(file.icon) : undefined,
             } as MenuItemFormValues
         },
         shouldFocusError: false,
